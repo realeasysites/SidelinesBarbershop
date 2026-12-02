@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Shop Login | Sidelines Barbershop</title>
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body class="login-body">
+  <form class="login" id="login">
+    <img src="/img/logo-sm.png" alt="Sidelines Barbershop" width="300" height="278">
+    <h1>Shop Inbox</h1>
+    <p class="muted">Enter the shop password.</p>
+    <label for="pw" class="sr">Password</label>
+    <input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Password" required autofocus>
+    <button type="submit">Sign in</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+<script>
+(function () {
+  var form = document.getElementById('login'), err = document.getElementById('err');
+  fetch('/api/admin/status').then(function (r) { return r.json(); }).then(function (s) {
+    if (!s.configured) { err.textContent = 'Login is off until ADMIN_PASSWORD is set on the server.'; form.querySelector('button').disabled = true; }
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); err.textContent = '';
+    fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: form.password.value }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) { if (res.ok) location.href = '/admin'; else err.textContent = res.j.error || 'Could not sign in.'; });
+  });
+})();
+</script>
+</body>
+</html>
